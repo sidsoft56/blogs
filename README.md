@@ -1,58 +1,179 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Blog
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A modern, responsive multi-language blog application built with Laravel 13, Blade, Tailwind CSS 4, and Vite 8. It includes a public blog feed, comments, likes, contact form, and a complete admin dashboard.
 
-## About Laravel
+## Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+### Public site
+- Paginated feed of published posts with featured images, media badges, publish dates, like counts, and comment counts
+- Full post page with optional image, local video player, or YouTube/Vimeo embed
+- Toggle like for logged-in users (by user) or guests (by IP address)
+- Comments for both logged-in users and guests (name required for guests), rate limited to 10 per minute
+- Contact form with validation, honeypot spam protection, and rate limiting
+- Dark/light theme toggle with persisted preference
+- English and Hindi language support with a header language switcher
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Admin dashboard (`/admin`)
+- Overview statistics: total posts, comments, likes, and unread messages
+- Full post management with draft/publish toggles
+- Featured image upload (JPG, JPEG, PNG, WEBP, GIF; max 5MB)
+- Local video upload (MP4, WEBM, OGG; max 50MB) or external YouTube/Vimeo URL
+- Automatic unique slug generation, media replacement/removal, and file cleanup on deletion
+- Comment moderation and deletion
+- Contact message inbox with mark-as-read and delete actions
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Tech Stack
 
-## Learning Laravel
+- **Backend:** PHP 8.3+, Laravel 13
+- **Frontend:** Blade, Tailwind CSS 4, Vite 8, vanilla JavaScript
+- **Database:** MySQL (SQLite `:memory:` for tests)
+- **Testing:** PHPUnit
+- **Formatting:** Laravel Pint
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Requirements
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- PHP 8.3 or newer with `pdo_mysql`, `fileinfo`, and `gd` extensions
+- Composer
+- Node.js and npm
+- MySQL (XAMPP MySQL works)
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Installation
 
-## Agentic Development
+1. Create the MySQL database:
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+   ```sql
+   CREATE DATABASE laravel_blog CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
 
-```bash
-composer require laravel/boost --dev
+2. Configure `.env`:
 
-php artisan boost:install
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=laravel_blog
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
+
+3. Install dependencies, migrate, seed, and build assets:
+
+   ```bash
+   composer install
+   cp .env.example .env
+   php artisan key:generate
+   php artisan migrate --seed
+   npm install
+   npm run build
+   php artisan storage:link
+   ```
+
+   Or use the bundled setup script after creating the database:
+
+   ```bash
+   composer setup
+   php artisan storage:link
+   ```
+
+### Windows / XAMPP note
+
+If `php` or `composer` is not on your PATH, prepend the XAMPP directories in PowerShell:
+
+```powershell
+$env:Path = 'C:\xampp1\php;C:\ProgramData\ComposerSetup\bin;' + $env:Path
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Running the Application
 
-## Contributing
+Start all development processes (web server, queue listener, Vite):
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+composer dev
+```
 
-## Code of Conduct
+Or run services separately:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+php artisan serve
+npm run dev
+```
 
-## Security Vulnerabilities
+Visit `http://localhost:8000`.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### Default Admin Account
+
+After seeding:
+
+- **Email:** `admin@example.com`
+- **Password:** `password`
+
+Log in at `/login` to access the admin dashboard at `/admin/dashboard`.
+
+## Testing & Code Quality
+
+Run the full test suite:
+
+```bash
+php artisan test
+```
+
+Run a single test file or filter:
+
+```bash
+php artisan test tests/Feature/BlogApplicationTest.php
+php artisan test --filter=language
+```
+
+Format PHP code:
+
+```bash
+vendor/bin/pint
+```
+
+Tests use SQLite in-memory and require no external services.
+
+## Routes Overview
+
+| Method | URI | Description |
+| --- | --- | --- |
+| GET | `/` | Public blog feed |
+| GET | `/blog/{post:slug}` | Post detail page |
+| POST | `/blog/{post:slug}/like` | Toggle like |
+| POST | `/blog/{post:slug}/comments` | Submit comment |
+| GET / POST | `/contact` | Contact form |
+| GET | `/language/{locale}` | Switch language (`en` / `hi`) |
+| GET / POST | `/login` | Admin/user login |
+| POST | `/logout` | Log out |
+| GET | `/admin/dashboard` | Admin overview |
+| Resource | `/admin/posts` | Manage posts |
+| GET / DELETE | `/admin/comments` | Moderate comments |
+| GET / PATCH / DELETE | `/admin/messages` | Manage contact messages |
+
+## Project Structure
+
+- `app/Http/Controllers/BlogController.php` — public blog, likes, comments
+- `app/Http/Controllers/ContactController.php` — contact form
+- `app/Http/Controllers/AuthController.php` — login/logout
+- `app/Http/Controllers/Admin/` — dashboard, posts, comments, messages
+- `app/Http/Middleware/EnsureUserIsAdmin.php` — admin access control
+- `app/Http/Middleware/SetLocale.php` — English/Hindi locale middleware
+- `app/Http/Requests/` — form validation requests
+- `app/Models/` — `Post`, `Comment`, `Like`, `ContactMessage`, `User`
+- `lang/en/ui.php`, `lang/hi/ui.php` — UI translations
+- `resources/views/` — Blade layouts, public pages, auth, and admin views
+- `resources/css/app.css`, `resources/js/app.js` — Tailwind theme and interactions
+- `database/migrations/`, `database/seeders/` — schema and admin seed
+- `tests/Feature/BlogApplicationTest.php` — feature test coverage
+
+## Media Storage
+
+Uploaded images and videos are stored on the `public` disk:
+
+- Images: `storage/app/public/posts/images`
+- Videos: `storage/app/public/posts/videos`
+
+Run `php artisan storage:link` so files are accessible under `/storage/...`. Replacing, removing, or deleting a post removes its old media files automatically.
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This project is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
